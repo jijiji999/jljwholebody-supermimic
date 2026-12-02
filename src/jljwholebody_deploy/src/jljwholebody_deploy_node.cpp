@@ -899,6 +899,7 @@ struct DeploymentConfig
   PolicyConfig policy {};
   std::string danc_bundle_path;
   std::string danc_joint_calibration_path;
+  bool danc_use_loco_joint_coordinates {false};
   double danc_takeover_duration_s {1.0};
   bool danc_shadow_mode {true};
   TrajectoryConfig trajectory {};
@@ -1661,6 +1662,7 @@ private:
     if (danc) {
       config_.danc_bundle_path = resolve_config_path(
         config_.config_path, read_required_yaml_string(danc, "bundle_path"));
+      config_.danc_use_loco_joint_coordinates = danc["use_loco_joint_coordinates"].as<bool>(false);
       if (danc["joint_calibration_path"]) {
         config_.danc_joint_calibration_path = resolve_config_path(
           config_.config_path, danc["joint_calibration_path"].as<std::string>());
@@ -2255,8 +2257,11 @@ private:
     if (config_.danc_bundle_path.empty()) {
       return;
     }
-    if (!config_.danc_shadow_mode && config_.danc_joint_calibration_path.empty()) {
-      throw std::runtime_error("danc motor output requires a measured joint calibration");
+    if (!config_.danc_shadow_mode && config_.danc_joint_calibration_path.empty() &&
+      !config_.danc_use_loco_joint_coordinates)
+    {
+      throw std::runtime_error(
+              "danc motor output requires loco joint coordinates or a joint calibration file");
     }
     if (!std::filesystem::exists(config_.danc_bundle_path) && config_.danc_shadow_mode) {
       RCLCPP_WARN(
@@ -2282,8 +2287,9 @@ private:
       {0.0F, 0.0F, -1.0F}, 0);
     danc_policy_->reset();
     RCLCPP_INFO(
-      get_logger(), "Native SuperMimic ready: %zu frames at 50 Hz, shadow=%s, bundle=%s",
+      get_logger(), "Native SuperMimic ready: %zu frames at 50 Hz, shadow=%s, joint_mapping=%s, bundle=%s",
       danc_policy_->frame_count(), config_.danc_shadow_mode ? "true" : "false",
+      config_.danc_joint_calibration_path.empty() ? "loco" : "calibration_file",
       config_.danc_bundle_path.c_str());
   }
 

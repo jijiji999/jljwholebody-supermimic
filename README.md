@@ -133,6 +133,7 @@ ros2 launch jljwholebody_deploy deploy.launch.py \
 | `A + LB` | `passive` | 低增益跟随当前反馈位置 |
 | `A + LT` | `fixed` | 在配置的过渡时间内进入默认站立姿态 |
 | `A + RB` | `loco` | 启用 ONNX 策略，根据摇杆速度命令控制机器人 |
+| `RB + X` | `danc` | 在 `fixed` 站姿过渡结束后，用行走的关节坐标执行 SuperMimic 轨迹 |
 
 `loco` 中左摇杆控制前后/横向速度，右摇杆 X 控制偏航速度。进入 `fixed` 或
 `loco` 前，应先确认反馈、IMU、手柄和机器人姿态均正常。

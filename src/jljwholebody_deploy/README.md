@@ -140,14 +140,17 @@ ros2 run jljwholebody_deploy jljwholebody_deploy_node --ros-args -p validate_con
 
 当前参考轨迹是 `walk2_subject3`。上游 MuJoCo 回放从参考首帧初始化，前 500 步通过
 高度检查，完整回放在 51.62 秒跌倒。从本项目 `fixed` 站姿接入 C++ 推理的 MuJoCo
-回放在 51.44 秒超过 50° 倾斜阈值。默认 `deployment.danc.shadow_mode: true` 让
-`danc` 执行推理并保持 `fixed` 姿态。[上游模型和仿真脚本](https://github.com/Vicky-Yu007/jlj_robot/tree/b75c2b6a770e5d2ac1769b2c2dd7b4123cded3f4)
+回放在 51.44 秒超过 50° 倾斜阈值。[上游模型和仿真脚本](https://github.com/Vicky-Yu007/jlj_robot/tree/b75c2b6a770e5d2ac1769b2c2dd7b4123cded3f4)
 
-实机力矩输出需要在 `deployment.danc.joint_calibration_path` 指向标定 YAML。顶层
-用 29 个逻辑关节名作键，每个关节填写 `direction`（`1` 或 `-1`）和
-`offset_rad`，满足 `实机关节角 = offset_rad + direction × 策略关节角`。
-两套模型的上肢关节轴在各自零位存在差异。完成实机关节方向、零位和并联机构核对，
-并通过要执行的参考动作闭环仿真后，再使用 `shadow_mode: false`。
+默认配置中，`danc.shadow_mode: false` 开启实机输出，`danc.use_loco_joint_coordinates: true`
+沿用原行走模式的 29 个逻辑关节坐标。当前 SuperMimic 与行走模型的同名关节轴、零位和父级变换一致。
+程序按关节名重排状态和目标，并沿用行走的电机映射以及腰部、脚踝的并联解算。
+离线验证时，日志应显示 `shadow=false, joint_mapping=loco`。进入 `fixed` 并等站姿过渡完成后，
+按 `RB + X` 开始输出 SuperMimic 指令。
+
+如需针对另一台机器人修正关节方向和零位，可通过 `danc.joint_calibration_path` 指定文件，
+该文件优先于行走坐标映射。文件顶层用 29 个逻辑关节名作键，每项填写 `direction`（`1` 或 `-1`）
+和 `offset_rad`，满足 `实机关节角 = offset_rad + direction × 策略关节角`。
 
 ## Loco 数据记录
 
